@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 // End-to-end checks for the desk site against a built site directory.
 //
-//   node desk/test/soak.cjs <site-dir> [--turns 50] [--browser chromium|firefox] [--out dir]
+//   node desk/test/soak.cjs <site-dir> [--turns 50] [--browser chromium|firefox|webkit] [--out dir]
+//        [--url https://…/]   test a deployed site instead of serving <site-dir>
 //
 // 1. Loads the shell, waits for the shell loader to hand over to the game.
 // 2. Quickstart (Q), then AutoPlay (Ctrl+A) for --turns turns. The turn counter is read from
@@ -113,8 +114,10 @@ async function press(page, frame, key) {
 }
 
 async function main() {
-  const server = await serve(siteDir);
-  const base = `http://127.0.0.1:${server.address().port}/`;
+  // --url tests a deployed site instead of serving <site-dir> locally.
+  const liveUrl = arg("url", null);
+  const server = liveUrl ? null : await serve(siteDir);
+  const base = liveUrl || `http://127.0.0.1:${server.address().port}/`;
   const args = browserName === "chromium"
     ? ["--use-gl=angle", "--use-angle=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist"] : [];
   const browser = await pw[browserName].launch({ headless: true, args, ...launchExtras(browserName) });
@@ -169,12 +172,19 @@ async function main() {
     await press(page, frame, "r");
     await page.waitForTimeout(15_000);
     await shot("06-resumed");
-    // Continue with AutoPlay: Space alone can stop at a pending choice (tech, construction).
+    // Continue with AutoPlay (Space alone stops at pending choices). A restored save can open
+    // with popups (e.g. "tech researched") that swallow Ctrl+A, so retry with Escape first: it
+    // closes the top popup, or opens the exit dialog, which the next Escape closes again.
     await press(page, frame, "Control+a");
     let after = turn;
     for (let i = 0; i < 100 && after <= turn; i++) {
       await page.waitForTimeout(3000);
       after = await readAutosaveTurn(page);
+      if (after <= turn && i % 7 === 6) {
+        await press(page, frame, "Escape");
+        await page.waitForTimeout(800);
+        await press(page, frame, "Control+a");
+      }
     }
     result.turnAfterReload = after;
     result.continuedAfterReload = after > turn;
@@ -188,7 +198,7 @@ async function main() {
     console.log(JSON.stringify(result, null, 2));
     fs.writeFileSync(path.join(outDir, `${browserName}-result.json`), JSON.stringify(result, null, 2));
     await browser.close();
-    server.close();
+    if (server) server.close();
   }
   const ok = !result.error && result.turnsPlayed >= turns && result.continuedAfterReload;
   process.exitCode = ok ? 0 : 1;
