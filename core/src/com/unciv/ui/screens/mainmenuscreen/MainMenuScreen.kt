@@ -183,7 +183,8 @@ class MainMenuScreen: BaseScreen(), RecreateOnResize {
         column2.add(mapEditorScreenTable).row()
 
         val modsTable = getMenuButton("Mods", "OtherIcons/Mods", KeyboardBinding.ModManager) {
-            game.pushScreen { ModManagementScreen() }
+            if (game.supportsModDownloads) game.pushScreen { ModManagementScreen() }
+            else ToastPopup("Mods are unavailable in the browser preview.", this)
         }
         column2.add(modsTable).row()
 

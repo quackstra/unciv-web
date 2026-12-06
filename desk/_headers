@@ -1,0 +1,16 @@
+# Cloudflare Pages headers. GitHub Pages ignores this file and uses its own 10-minute cache.
+/
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+/game/index.html
+  Cache-Control: no-cache
+/manifest.json
+  Cache-Control: no-cache
+# Game files keep stable names across releases, so they revalidate (cheap 304s) rather than
+# sitting in cache for a year with no way to bust them.
+/game/*
+  Cache-Control: public, max-age=0, must-revalidate
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin

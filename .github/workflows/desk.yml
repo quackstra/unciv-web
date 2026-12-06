@@ -1,0 +1,78 @@
+# SPDX-License-Identifier: MIT
+# Builds the browser game (upstream web.yml), wraps it in the desk site shell and deploys it.
+# Deploy targets are opt-in through repository variables:
+#   DESK_DEPLOY_PAGES=true       -> GitHub Pages (Settings > Pages > Source: GitHub Actions)
+#   DESK_DEPLOY_CLOUDFLARE=true  -> Cloudflare Pages project DESK_CF_PROJECT (default unciv-desk),
+#                                   needs secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID
+name: Desk site
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [web]
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  game:
+    uses: ./.github/workflows/web.yml
+
+  site:
+    needs: game
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4.3.0
+        with:
+          name: web-game
+          path: build/game
+      - name: Assemble site
+        run: |
+          python3 -m pip install --quiet markdown==3.7
+          python3 desk/build_site.py --game build/game --out build/site
+      - uses: actions/upload-pages-artifact@v3.0.1
+        with:
+          path: build/site
+      - uses: actions/upload-artifact@v4.6.2
+        with:
+          name: desk-site
+          path: build/site
+          include-hidden-files: true
+
+  pages:
+    needs: site
+    if: vars.DESK_DEPLOY_PAGES == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4.0.5
+
+  cloudflare:
+    needs: site
+    if: vars.DESK_DEPLOY_CLOUDFLARE == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4.3.0
+        with:
+          name: desk-site
+          path: site
+      - name: Deploy to Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PROJECT: ${{ vars.DESK_CF_PROJECT || 'unciv-desk' }}
+        run: npx --yes wrangler@4.171.0 pages deploy site --project-name "$PROJECT" --branch main

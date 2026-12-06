@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: MIT — site shell for the Unciv browser port; the game itself is MPL-2.0. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Unciv (browser port)</title>
+  <meta name="description" content="Unciv, the open-source Civ V remake by yairm210 and contributors, running in your browser. Unofficial browser port.">
+  <link rel="icon" type="image/png" href="game/assets/ExtraImages/Icons/Unciv128.png">
+  <link rel="stylesheet" href="shell.css">
+</head>
+<body>
+  <main id="stage">
+    <iframe id="game" title="Unciv" allow="fullscreen; autoplay; clipboard-read; clipboard-write"></iframe>
+    <div id="loader" role="status" aria-live="polite">
+      <div class="card">
+        <div class="title">Unciv <span>(browser port)</span></div>
+        <div class="bar"><div id="bar-fill"></div></div>
+        <div id="loader-text">Loading…</div>
+        <div class="hint">First load downloads the game (~<span id="size-hint">60</span> MB). Later visits load from cache.</div>
+      </div>
+    </div>
+  </main>
+  <footer id="footer">
+    <span>Unciv by <a href="https://github.com/yairm210/Unciv" target="_blank" rel="noopener">yairm210 and contributors</a></span>
+    <span class="sep">·</span>
+    <a href="https://github.com/quackstra/unciv-web" target="_blank" rel="noopener">Browser port source</a>
+    <span class="sep">·</span>
+    <a href="https://github.com/quackstra/unciv-web/blob/web/LICENSE" target="_blank" rel="noopener">License (MPL-2.0)</a>
+    <span class="sep">·</span>
+    <a href="credits.html" target="_blank">Credits</a>
+    <span class="sep">·</span>
+    <span class="muted">Unofficial port, not affiliated with the Unciv project</span>
+  </footer>
+  <script src="shell.js"></script>
+</body>
+</html>

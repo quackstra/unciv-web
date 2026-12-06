@@ -4,6 +4,7 @@ import com.badlogic.gdx.Gdx
 import com.github.xpenatan.gdx.teavm.backends.web.WebApplication
 import com.github.xpenatan.gdx.teavm.backends.web.WebApplicationConfiguration
 import com.unciv.UncivGame
+import com.unciv.logic.files.UncivFiles
 import com.unciv.models.metadata.GameSettings
 import com.unciv.models.translations.tr
 import com.unciv.ui.components.fonts.Fonts
@@ -20,6 +21,7 @@ object WebLauncher {
         Display.platform = WebDisplay()
         Fonts.fontImplementation = WebFont()
         Log.backend = WebLogBackend()
+        UncivFiles.saverLoader = WebSaverLoader()
         BrowserInfo.blockBrowserShortcuts("cvx", "F5,F6,F7,F10")
 
         val config = WebApplicationConfiguration("canvas").apply {
@@ -56,6 +58,7 @@ internal class WebDisplay : PlatformDisplay {
 
 private class WebUncivGame : UncivGame() {
     override val supportsOnlineMultiplayer = false
+    override val supportsModDownloads = false
 
     override fun getGcCount(): Int? = null
 }

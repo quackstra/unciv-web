@@ -7,6 +7,9 @@ interface PlatformSpecific {
     /** Whether online multiplayer transport features are available on this platform. */
     val supportsOnlineMultiplayer: Boolean get() = true
 
+    /** Whether the mod manager (browsing and downloading mods) is offered on this platform. */
+    val supportsModDownloads: Boolean get() = true
+
     /** Notifies player that his multiplayer turn started */
     fun notifyTurnStarted() {}
 
