@@ -4,6 +4,7 @@
 Usage: python3 desk/build_site.py --game <preparePages output> --out <site dir>
 """
 import argparse
+import gzip
 import hashlib
 import json
 import shutil
@@ -26,12 +27,23 @@ def render_credits(out: Path) -> None:
     (out / "credits.html").write_text(page.replace("%CREDITS%", body), encoding="utf-8")
 
 
+COMPRESSED_ON_THE_WIRE = {".js", ".html", ".json", ".atlas", ".txt", ".properties", ".fnt", ".css"}
+
+
+def wire_size(path: Path) -> int:
+    """Approximate transfer size: hosts gzip/brotli text, images and audio go as-is."""
+    if path.suffix.lower() in COMPRESSED_ON_THE_WIRE:
+        return len(gzip.compress(path.read_bytes(), compresslevel=6))
+    return path.stat().st_size
+
+
 def game_manifest(game: Path) -> dict:
-    """Size and file count let the loader show real progress before the game reports any."""
+    """Sizes let the loader show real progress before the game reports any."""
     files = [p for p in game.rglob("*") if p.is_file()]
     return {
         "files": len(files),
         "bytes": sum(p.stat().st_size for p in files),
+        "wireBytes": sum(wire_size(p) for p in files),
         "appJsBytes": (game / "app.js").stat().st_size,
         "source": subprocess.run(
             ["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True

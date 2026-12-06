@@ -60,7 +60,7 @@
     try {
       manifest = await (await fetch("manifest.json", { cache: "no-cache" })).json();
     } catch (e) { /* local preview without a manifest: show an indeterminate bar */ }
-    if (manifest.bytes) document.getElementById("size-hint").textContent = Math.round(manifest.bytes / 1048576);
+    if (manifest.wireBytes) document.getElementById("size-hint").textContent = Math.round(manifest.wireBytes / 1048576);
     setProgress(0.02, "Downloading game…");
     try {
       await prefetch("game/app.js", manifest.appJsBytes);
