@@ -165,7 +165,9 @@ async function main() {
     result.turnsPlayed = turn - startTurn;
     await shot("04-after-autoplay");
 
-    await page.reload({ waitUntil: "domcontentloaded" });
+    const r0 = Date.now();
+    await page.reload({ waitUntil: "domcontentloaded", timeout: 180_000 });
+    result.reloadSeconds = Math.round((Date.now() - r0) / 1000);
     frame = await gameFrame(page);
     await page.waitForTimeout(20_000);
     await shot("05-reloaded-menu");
